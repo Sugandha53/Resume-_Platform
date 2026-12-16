@@ -1,36 +1,9 @@
 node_modules/
-backend/.env
-# Node modules
-node_modules/
-
-# Logs
-logs
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# Runtime data
-pids
-*.pid
-*.seed
-*.pid.lock
-
-# Environment files
-.env
-
-# Build folders
 dist/
-build/
-
-# OS files
+.env
+.env.*
+!.env.example
+*.log
 .DS_Store
-Thumbs.db
-
-# IDE / editor folders
 .vscode/
-.idea/
-
-# GitHub specific
-*.bak
-*.swp
+coverage/

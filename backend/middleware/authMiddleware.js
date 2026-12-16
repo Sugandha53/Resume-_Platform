@@ -1,21 +1,27 @@
-// middleware/authMiddleware.js
 const jwt = require("jsonwebtoken");
-const User = require("../models/User"); // Make sure you have a User model
+const User = require("../models/User");
 
-const protect = async (req, res, next) => {
-  const authHeader = req.headers['authorization'];
-  const token = authHeader && authHeader.split(" ")[1];
-
-  if (!token) return res.status(401).json({ message: "Access denied, token missing" });
-
+async function protect(req, res, next) {
   try {
+    const header = req.headers.authorization || "";
+    const token = header.startsWith("Bearer ") ? header.slice(7) : null;
+
+    if (!token) {
+      return res.status(401).json({ message: "Please log in first" });
+    }
+
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = await User.findById(decoded.id).select("-password");
+    const user = await User.findById(decoded.userId).select("-password");
+
+    if (!user) {
+      return res.status(401).json({ message: "Account not found" });
+    }
+
+    req.user = user;
     next();
-  } catch (err) {
-    res.status(403).json({ message: "Invalid token" });
+  } catch (_error) {
+    return res.status(401).json({ message: "Invalid or expired login session" });
   }
-};
+}
 
 module.exports = { protect };
-

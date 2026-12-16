@@ -1,134 +1,87 @@
-# Resume Platform
+# Resume Builder — Full Stack + DevOps Starter
 
-## Table of Contents
-1. [Project Overview](#project-overview)
-2. [Features](#features)
-3. [Tech Stack](#tech-stack)
-4. [Setup Instructions](#setup-instructions)
-5. [Demo Login](#demo-login)
-6. [Folder Structure](#folder-structure)
-7. [API Endpoints](#api-endpoints)
-8. [Future Improvements](#future-improvements)
-9. [Live Demo](#live-demo)
+A local-first development project with:
+- React + Vite frontend
+- Node.js + Express API
+- MongoDB + Mongoose
+- JWT signup/login
+- Resume create, list, edit, delete
+- Browser-side PDF download
+- Docker Compose for local deployment
+- GitHub Actions CI workflow
 
----
+## 1. Requirements
+- Node.js 20+ (Node 22.5 works with the pinned Vite 6 toolchain)
+- npm
+- Docker Desktop (optional; for MongoDB/Docker workflow)
 
-## Project Overview
-This project is a **Resume Platform** that allows users to create, edit, manage, and download resumes as PDFs. Users can save multiple versions of resumes, and the dashboard allows editing, deletion, and PDF downloads.
+## 2. Configure backend
+```bash
+cd backend
+copy .env.example .env
+```
+On macOS/Linux use `cp .env.example .env`.
+Edit `.env` and set a strong private `JWT_SECRET`.
+For local MongoDB installed on your computer, use:
+`MONGO_URI=mongodb://127.0.0.1:27017/resume_builder`
 
----
+Or use Docker Compose from the project root (see below).
 
-## Features (MVP)
-1. Secure Login/Signup with email and password  
-2. Resume Builder Form (personal details, education, experience, skills)  
-3. Save multiple resume versions  
-4. Dashboard to view, edit, and manage resumes  
-5. Download resume as PDF  
+## 3. Run MongoDB with Docker
+From the project root:
+```bash
+docker compose up -d mongo
+```
 
----
-
-## Tech Stack
-
-| Layer           | Technology                        |
-|-----------------|----------------------------------|
-| Frontend        | React.js                          |
-| Styling         | Inline CSS (optional: TailwindCSS/Material-UI) |
-| Backend         | Node.js + Express                 |
-| Database        | MongoDB                           |
-| Authentication  | JWT (JSON Web Tokens)             |
-| PDF Generation  | jsPDF                             |
-
-**Why this stack?**  
-- React.js allows building responsive and dynamic frontend forms.  
-- Node.js + Express provides a simple and scalable backend.  
-- MongoDB is a flexible document-based database.  
-- JWT ensures secure token-based authentication.  
-- jsPDF allows generating downloadable PDFs on the client-side.
-
----
-
-## Setup Instructions
-
-### Prerequisites
-- Node.js installed (v16 or higher)  
-- npm (comes with Node.js)  
-- MongoDB installed or a MongoDB Atlas account  
-
-### Backend Setup
+## 4. Run backend
 ```bash
 cd backend
 npm install
-# Create .env file or copy .env.example
-# Add the following:
-MONGO_URI=my_mongodb_connection_string
-JWT_SECRET=my_secret_key
-npx nodemon server.js
+npm run dev
 ```
-Backend will run at: `http://localhost:5000`
+API runs at http://localhost:5000
 
-### Frontend Setup
+## 5. Run frontend
+Open a second terminal:
 ```bash
-cd ../resume-frontend
+cd resume-frontend
+copy .env.example .env
 npm install
-npm start
+npm run dev
 ```
-Frontend will run at: `http://localhost:3000`
+Open http://localhost:5173
 
----
-
-## Demo Login
-- **Email:** hire-me@anshumat.org  
-- **Password:** HireMe@2025!  
-
-This user allows reviewers to log in and test the application without creating a new account.
-
----
-
-
-## Folder Structure
+## 6. Run the full stack with Docker
+Create `backend/.env` from `backend/.env.example` first, and set `JWT_SECRET`.
+Then from the project root:
+```bash
+docker compose up --build
 ```
-resume-platform/
-├─ resume-frontend/
-│  ├─ src/
-│  │  ├─ pages/        # Login, Signup, Dashboard, Create/Edit Resume
-│  │  ├─ context/      # AuthContext (if used)
-│  │  └─ App.js
-│  ├─ package.json
-│  └─ .gitignore
-├─ backend/
-│  ├─ models/          # Mongoose models (User, Resume)
-│  ├─ routes/          # API routes
-│  ├─ controllers/     # Request handlers
-│  ├─ middleware/      # Auth middleware
-│  ├─ server.js        # Entry point
-│  ├─ package.json
-│  └─ .env.example     # Sample env file
-└─ README.md
-```
+Frontend: http://localhost:5173
+Backend: http://localhost:5000
 
----
+## API overview
+- `POST /auth/signup`
+- `POST /auth/login`
+- `GET /auth/profile`
+- `GET /resume`
+- `POST /resume`
+- `GET /resume/:id`
+- `PUT /resume/:id`
+- `DELETE /resume/:id`
+- `GET /health`
 
-## API Endpoints (Sample)
-```
-Method      Endpoint          Description
------------------------------------------------------
-POST        /auth/signup     Register new user
-POST        /auth/login      Login & return token
-GET         /resume          Get all resumes (user-specific)
-POST        /resume          Create new resume
-PUT         /resume/:id      Update resume
-DELETE      /resume/:id      Delete resume
-```
+All `/resume` endpoints require `Authorization: Bearer <token>`.
 
----
-## Future Improvements
-- Add multiple PDF templates
-- Rich text editing for resume sections
-- Upload profile picture
-- Shareable public resume link
-- Enhance styling with TailwindCSS or Material-UI
+## Security notes
+- Never commit `.env`, MongoDB credentials, JWT secrets, cloud credentials, or SSH keys.
+- Use GitHub Actions secrets for any future deployment credentials.
+- This starter does not create AWS resources or deploy to AWS.
+- Local Docker/MongoDB use is for development; production needs HTTPS, secure secret management, backups, and appropriate database access controls.
+- The PDF is generated in the user's browser and is not uploaded to the server.
 
----
-
-
-
+## Suggested next milestones
+1. Run locally and test signup/login + CRUD.
+2. Build frontend and backend Docker images.
+3. Add CI checks.
+4. Only after reviewing AWS costs, plan a deployment. Do not create paid resources without checking pricing and free-tier eligibility.

@@ -1,102 +1,93 @@
 const express = require("express");
-const router = express.Router();
-const mongoose = require("mongoose"); // <-- Add this
+const mongoose = require("mongoose");
 const Resume = require("../models/Resume");
 const { protect } = require("../middleware/authMiddleware");
 
-// ------------------ CREATE Resume ------------------
-router.post("/", protect, async (req, res) => {
+const router = express.Router();
+router.use(protect);
+
+function cleanResume(body) {
+  return {
+    title: body.title || "My Resume",
+    fullName: body.fullName,
+    email: body.email,
+    phone: body.phone || "",
+    summary: body.summary || "",
+    education: Array.isArray(body.education) ? body.education : [],
+    experience: Array.isArray(body.experience) ? body.experience : [],
+    skills: Array.isArray(body.skills) ? body.skills : []
+  };
+}
+
+router.get("/", async (req, res, next) => {
   try {
-    const { fullName, email, phone, education, experience, skills } = req.body;
-
-    const resume = new Resume({
-      userId: req.user._id,
-      fullName,
-      email,
-      phone,
-      education,
-      experience,
-      skills
-    });
-
-    const savedResume = await resume.save();
-    res.status(201).json(savedResume);
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: "Server error while creating resume" });
-  }
-});
-
-// ------------------ GET All Resumes ------------------
-router.get("/", protect, async (req, res) => {
-  try {
-    const resumes = await Resume.find({ userId: req.user._id });
+    const resumes = await Resume.find({ userId: req.user._id }).sort({ updatedAt: -1 });
     res.json(resumes);
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: "Server error while fetching resumes" });
+    next(error);
   }
 });
 
-// ------------------ GET Single Resume by ID ------------------
-router.get("/:id", protect, async (req, res) => {
+router.post("/", async (req, res, next) => {
   try {
-    const { id } = req.params;
+    const data = cleanResume(req.body);
+    if (!data.fullName || !data.email) {
+      return res.status(400).json({ message: "Full name and email are required" });
+    }
+    const resume = await Resume.create({ ...data, userId: req.user._id });
+    res.status(201).json(resume);
+  } catch (error) {
+    next(error);
+  }
+});
 
-    // ✅ Validate ObjectId
-    if (!mongoose.Types.ObjectId.isValid(id)) {
+router.get("/:id", async (req, res, next) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
       return res.status(400).json({ message: "Invalid resume ID" });
     }
-
-    const resume = await Resume.findOne({ _id: id, userId: req.user._id });
+    const resume = await Resume.findOne({ _id: req.params.id, userId: req.user._id });
     if (!resume) return res.status(404).json({ message: "Resume not found" });
-
     res.json(resume);
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: "Server error while fetching resume" });
+    next(error);
   }
 });
 
-// ------------------ UPDATE Resume by ID ------------------
-router.put("/:id", protect, async (req, res) => {
+router.put("/:id", async (req, res, next) => {
   try {
-    const { id } = req.params;
-
-    if (!mongoose.Types.ObjectId.isValid(id)) {
+    if (!mongoose.isValidObjectId(req.params.id)) {
       return res.status(400).json({ message: "Invalid resume ID" });
     }
-
-    const updatedResume = await Resume.findOneAndUpdate(
-      { _id: id, userId: req.user._id },
-      { $set: req.body },
-      { new: true }
+    const data = cleanResume(req.body);
+    if (!data.fullName || !data.email) {
+      return res.status(400).json({ message: "Full name and email are required" });
+    }
+    const resume = await Resume.findOneAndUpdate(
+      { _id: req.params.id, userId: req.user._id },
+      { $set: data },
+      { new: true, runValidators: true }
     );
-
-    if (!updatedResume) return res.status(404).json({ message: "Resume not found" });
-    res.json(updatedResume);
+    if (!resume) return res.status(404).json({ message: "Resume not found" });
+    res.json(resume);
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: "Server error while updating resume" });
+    next(error);
   }
 });
 
-// ------------------ DELETE Resume by ID ------------------
-router.delete("/:id", protect, async (req, res) => {
+router.delete("/:id", async (req, res, next) => {
   try {
-    const { id } = req.params;
-
-    if (!mongoose.Types.ObjectId.isValid(id)) {
+    if (!mongoose.isValidObjectId(req.params.id)) {
       return res.status(400).json({ message: "Invalid resume ID" });
     }
-
-    const deletedResume = await Resume.findOneAndDelete({ _id: id, userId: req.user._id });
-    if (!deletedResume) return res.status(404).json({ message: "Resume not found" });
-
+    const resume = await Resume.findOneAndDelete({
+      _id: req.params.id,
+      userId: req.user._id
+    });
+    if (!resume) return res.status(404).json({ message: "Resume not found" });
     res.json({ message: "Resume deleted successfully" });
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: "Server error while deleting resume" });
+    next(error);
   }
 });
 
