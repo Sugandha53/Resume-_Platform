@@ -9,7 +9,7 @@ services:
       - "27017:27017"
 
   backend:
-    build: ./backend
+    image: sugan90/resume-backend:latest
     container_name: resume-backend
     restart: unless-stopped
     env_file:
@@ -23,7 +23,7 @@ services:
       - mongo
 
   frontend:
-    build: ./resume-frontend
+    image: sugan90/resume-frontend:latest
     container_name: resume-frontend
     restart: unless-stopped
     ports:
@@ -33,3 +33,5 @@ services:
 
 volumes:
   mongo_data:
+    external: true
+    name: resume-builder-devops-starter_mongo_data
