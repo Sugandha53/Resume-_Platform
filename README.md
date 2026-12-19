@@ -2,7 +2,7 @@
 
 🚀 Live Demo
 
-Try the application: Open Resume Builder
+Try the application: [Open Resume Builder](https://resume-platform-beryl.vercel.app)
 
 Backend API: https://resume-builder-backend-xg8v.onrender.com
 
