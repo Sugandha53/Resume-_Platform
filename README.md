@@ -1,87 +1,86 @@
-# Resume Builder — Full Stack + DevOps Starter
+# Resume Builder – Full Stack DevOps Project
 
-A local-first development project with:
-- React + Vite frontend
-- Node.js + Express API
-- MongoDB + Mongoose
-- JWT signup/login
-- Resume create, list, edit, delete
-- Browser-side PDF download
-- Docker Compose for local deployment
-- GitHub Actions CI workflow
+A full-stack Resume Builder application deployed using modern DevOps tools and cloud platforms.
 
-## 1. Requirements
-- Node.js 20+ (Node 22.5 works with the pinned Vite 6 toolchain)
-- npm
-- Docker Desktop (optional; for MongoDB/Docker workflow)
+## Project Overview
 
-## 2. Configure backend
-```bash
-cd backend
-copy .env.example .env
-```
-On macOS/Linux use `cp .env.example .env`.
-Edit `.env` and set a strong private `JWT_SECRET`.
-For local MongoDB installed on your computer, use:
-`MONGO_URI=mongodb://127.0.0.1:27017/resume_builder`
+The application allows users to register, log in, create resumes, edit existing resumes, delete resumes, and download resumes as PDF files.
 
-Or use Docker Compose from the project root (see below).
+## Technology Stack
 
-## 3. Run MongoDB with Docker
-From the project root:
-```bash
-docker compose up -d mongo
-```
+| Layer | Technologies |
+|---|---|
+| Frontend | React.js, Vite |
+| Backend | Node.js, Express.js |
+| Database | MongoDB Atlas, Mongoose |
+| Authentication | JWT |
+| Containerization | Docker, Docker Compose |
+| CI Pipeline | GitHub Actions |
+| Container Registry | Docker Hub |
+| Frontend Deployment | Vercel |
+| Backend Deployment | Render |
 
-## 4. Run backend
-```bash
-cd backend
-npm install
-npm run dev
-```
-API runs at http://localhost:5000
+## Architecture
 
-## 5. Run frontend
-Open a second terminal:
-```bash
-cd resume-frontend
-copy .env.example .env
-npm install
-npm run dev
-```
-Open http://localhost:5173
+1. Users access the frontend through Vercel.
+2. The frontend communicates with the backend API hosted on Render.
+3. The backend handles authentication and resume operations.
+4. MongoDB Atlas stores user and resume data.
+5. Docker packages the frontend and backend into containers.
+6. GitHub Actions automates CI tasks and Docker image publishing.
 
-## 6. Run the full stack with Docker
-Create `backend/.env` from `backend/.env.example` first, and set `JWT_SECRET`.
-Then from the project root:
-```bash
-docker compose up --build
-```
-Frontend: http://localhost:5173
-Backend: http://localhost:5000
+## DevOps Implementation
 
-## API overview
-- `POST /auth/signup`
-- `POST /auth/login`
-- `GET /auth/profile`
-- `GET /resume`
-- `POST /resume`
-- `GET /resume/:id`
-- `PUT /resume/:id`
-- `DELETE /resume/:id`
-- `GET /health`
+### 1. Docker
+- Created Dockerfiles for frontend and backend.
+- Containerized the application services.
 
-All `/resume` endpoints require `Authorization: Bearer <token>`.
+### 2. Docker Compose
+- Configured services using Docker Compose.
+- Used published Docker Hub images.
 
-## Security notes
-- Never commit `.env`, MongoDB credentials, JWT secrets, cloud credentials, or SSH keys.
-- Use GitHub Actions secrets for any future deployment credentials.
-- This starter does not create AWS resources or deploy to AWS.
-- Local Docker/MongoDB use is for development; production needs HTTPS, secure secret management, backups, and appropriate database access controls.
-- The PDF is generated in the user's browser and is not uploaded to the server.
+### 3. GitHub Actions
+- Configured a CI workflow.
+- Automated Docker image publishing.
 
-## Suggested next milestones
-1. Run locally and test signup/login + CRUD.
-2. Build frontend and backend Docker images.
-3. Add CI checks.
-4. Only after reviewing AWS costs, plan a deployment. Do not create paid resources without checking pricing and free-tier eligibility.
+### 4. Docker Hub
+- Published frontend and backend Docker images.
+
+### 5. Cloud Deployment
+- Deployed frontend using Vercel.
+- Deployed backend using Render.
+- Connected the backend to MongoDB Atlas.
+
+## Application Features
+
+- User registration and login.
+- JWT-based authentication.
+- Create, view, edit, and delete resumes.
+- Download resumes as PDF.
+- Persistent database storage.
+
+## Live Application
+
+**Frontend:** https://resume-platform-beryl.vercel.app
+
+**Backend API:** https://resume-builder-backend-xg8v.onrender.com
+
+## GitHub Repository
+
+https://github.com/Sugandha53/Resume-_Platform
+
+## Docker Hub Images
+
+- Backend: `sugan90/resume-backend:latest`
+- Frontend: `sugan90/resume-frontend:latest`
+
+## Future Improvements
+
+- Password reset functionality.
+- Automated deployment pipeline.
+- Improved application security and monitoring.
+- Additional resume templates.
+
+## Important Note
+
+This project uses free-tier hosting services. Availability and response time may vary depending on free-tier limitations.
