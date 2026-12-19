@@ -1,5 +1,15 @@
 # Resume Builder – Full Stack DevOps & Cloud Project
 
+🚀 Live Demo
+
+Try the application: Open Resume Builder
+
+Backend API: https://resume-builder-backend-xg8v.onrender.com
+
+GitHub Repository: https://github.com/Sugandha53/Resume-_Platform
+
+A full-stack Resume Builder application developed and deployed using modern DevOps tools, containerization, CI automation, and cloud infrastructure.
+
 A full-stack Resume Builder application developed and deployed using modern DevOps tools, containerization, CI automation, and cloud infrastructure.
 
 ## 1. Project Overview
